@@ -1,4 +1,4 @@
-From 856faaf45ac45673a4408fdf7e853db879df20ab Mon Sep 17 00:00:00 2001
+From a2c858812f1c7d4284c3707357bf086dfad552ca Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sun, 8 Oct 2023 01:02:25 -0300
 Subject: initial Haiku patch
@@ -9,10 +9,10 @@ over 3.12's sources.
 Parts of that original patch were split into specific commit/patches.
 
 diff --git a/Include/pyport.h b/Include/pyport.h
-index 718a9b5..e306034 100644
+index 869829c..df8ef58 100644
 --- a/Include/pyport.h
 +++ b/Include/pyport.h
-@@ -508,7 +508,7 @@ extern "C" {
+@@ -515,7 +515,7 @@ extern "C" {
  #  define _Py_FORCE_UTF8_LOCALE
  #endif
  
@@ -22,10 +22,10 @@ index 718a9b5..e306034 100644
     // See PyUnicode_DecodeFSDefaultAndSize(), PyUnicode_EncodeFSDefault(),
     // Py_DecodeLocale() and Py_EncodeLocale().
 diff --git a/Makefile.pre.in b/Makefile.pre.in
-index 1d109da..a4ed291 100644
+index 0b627bb..ef54bf8 100644
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -170,7 +170,7 @@ BINDIR=		@bindir@
+@@ -171,7 +171,7 @@ BINDIR=		@bindir@
  LIBDIR=		@libdir@
  MANDIR=		@mandir@
  INCLUDEDIR=	@includedir@
@@ -148,10 +148,10 @@ index ac77088..14256b4 100644
  #include <bluetooth/bluetooth.h>
  #include <bluetooth/rfcomm.h>
 diff --git a/configure.ac b/configure.ac
-index a041f01..772611a 100644
+index 24eacb8..d9bd2d7 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1821,6 +1821,16 @@ if test $enable_shared = "yes"; then
+@@ -1844,6 +1844,16 @@ if test $enable_shared = "yes"; then
          PY3LIBRARY=libpython3.so
        fi
        ;;
@@ -168,7 +168,7 @@ index a041f01..772611a 100644
      hp*|HP*)
        case `uname -m` in
          ia64)
-@@ -1940,6 +1950,7 @@ AC_PROG_MKDIR_P
+@@ -1963,6 +1973,7 @@ AC_PROG_MKDIR_P
  AC_SUBST([LN])
  if test -z "$LN" ; then
  	case $ac_sys_system in
@@ -176,7 +176,7 @@ index a041f01..772611a 100644
  		CYGWIN*) LN="ln -s";;
  		*) LN=ln;;
  	esac
-@@ -3995,7 +4006,7 @@ then
+@@ -4044,7 +4055,7 @@ then
  	    LINKFORSHARED="-Wl,-E -Wl,+s";;
  #	    LINKFORSHARED="-Wl,-E -Wl,+s -Wl,+b\$(BINLIBDEST)/lib-dynload";;
  	Linux-android*) LINKFORSHARED="-pie -Xlinker -export-dynamic";;
@@ -185,7 +185,7 @@ index a041f01..772611a 100644
  	# -u libsys_s pulls in all symbols in libsys
  	Darwin/*|iOS/*|tvOS/*|visionOS/*|watchOS/*)
  		LINKFORSHARED="$extra_undefs -framework CoreFoundation"
-@@ -6622,6 +6633,7 @@ AC_CHECK_FUNC([__fpu_control],
+@@ -6734,6 +6745,7 @@ AC_CHECK_FUNC([__fpu_control],
  AC_SUBST([LIBM])
  case $ac_sys_system in
  Darwin) ;;
@@ -194,20 +194,20 @@ index a041f01..772611a 100644
  esac
  AC_MSG_CHECKING([for --with-libm=STRING])
 -- 
-2.56.0
+2.56.1
 
 
-From c21d0ff62bbc9bca46de971d71b54c39fa206664 Mon Sep 17 00:00:00 2001
+From 228a5093e963d76b003ee6f200b523819bbb0197 Mon Sep 17 00:00:00 2001
 From: Jerome Duval <jerome.duval@gmail.com>
 Date: Sun, 16 Apr 2017 10:05:42 +0200
 Subject: fix for negative errnos
 
 
 diff --git a/Lib/subprocess.py b/Lib/subprocess.py
-index e2dac49..59051a2 100644
+index 3e9f58f..43405c3 100644
 --- a/Lib/subprocess.py
 +++ b/Lib/subprocess.py
-@@ -2165,6 +2165,8 @@ class Popen:
+@@ -2195,6 +2195,8 @@ class Popen:
                          SubprocessError)
                  if issubclass(child_exception_type, OSError) and hex_errno:
                      errno_num = int(hex_errno, 16)
@@ -217,7 +217,7 @@ index e2dac49..59051a2 100644
                          err_msg = ""
                          # The error must be from chdir(cwd).
 diff --git a/Modules/_posixsubprocess.c b/Modules/_posixsubprocess.c
-index 415e0af..dab034c 100644
+index 8ad0141..6079d16 100644
 --- a/Modules/_posixsubprocess.c
 +++ b/Modules/_posixsubprocess.c
 @@ -852,6 +852,10 @@ error:
@@ -232,10 +232,10 @@ index 415e0af..dab034c 100644
              *--cur = Py_hexdigits[saved_errno % 16];
              saved_errno /= 16;
 -- 
-2.56.0
+2.56.1
 
 
-From caaa56cad6754f7fb91e1fc25f80151f2ff94b8d Mon Sep 17 00:00:00 2001
+From c1646c8e98e931241248c13afa0c4fd64073e59e Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sun, 8 Oct 2023 20:06:31 -0300
 Subject: Implement CTypes's find_library for Haiku
@@ -245,7 +245,7 @@ This combines:
  - A slight variation of Adrien Destugues' fix for x86_gcc2.
 
 diff --git a/Lib/ctypes/util.py b/Lib/ctypes/util.py
-index 3ca2458..2fe5842 100644
+index 4d10cbf..63d4924 100644
 --- a/Lib/ctypes/util.py
 +++ b/Lib/ctypes/util.py
 @@ -349,6 +349,60 @@ elif os.name == "posix":
@@ -310,10 +310,10 @@ index 3ca2458..2fe5842 100644
  
          def _findSoname_ldconfig(name):
 -- 
-2.56.0
+2.56.1
 
 
-From 687891e7405027471be94e95f8a78749c03dcf56 Mon Sep 17 00:00:00 2001
+From 8fb23b11c24a662480c354824570d7aa3bc273eb Mon Sep 17 00:00:00 2001
 From: Philipp Wolfer <phil@parolu.io>
 Date: Mon, 23 Sep 2019 09:14:58 +0200
 Subject: webbrowser: Support for default browsers on Haiku
@@ -337,10 +337,10 @@ index 2602084..01833d2 100644
          # First try to use the default Windows browser
          register("windows-default", WindowsDefault)
 -- 
-2.56.0
+2.56.1
 
 
-From 8196f8d167d5c577c3e19f86d193fb082dc75c0b Mon Sep 17 00:00:00 2001
+From c07a94e36271474306ddceb3ba9cc54d69e55b66 Mon Sep 17 00:00:00 2001
 From: Jerome Duval <jerome.duval@gmail.com>
 Date: Fri, 4 Oct 2019 22:02:35 +0200
 Subject: since 3.8, don't reinit locks on fork.
@@ -360,20 +360,20 @@ index 1070166..57a9362 100644
          pass  # no-op when os.register_at_fork does not exist.
  else:
 -- 
-2.56.0
+2.56.1
 
 
-From 4865b4ea6fe01c6d17ac799e13879959bbc7739b Mon Sep 17 00:00:00 2001
+From 8844775979fdcfe5cfde227d720239e07ae99f31 Mon Sep 17 00:00:00 2001
 From: Jerome Duval <jerome.duval@gmail.com>
 Date: Mon, 19 Oct 2020 18:03:09 +0200
 Subject: ttyname_r can use MAXPATHLEN
 
 
 diff --git a/Modules/posixmodule.c b/Modules/posixmodule.c
-index 67461fd..ef2a46a 100644
+index 18d00c4..fac5ef1 100644
 --- a/Modules/posixmodule.c
 +++ b/Modules/posixmodule.c
-@@ -3872,11 +3872,14 @@ static PyObject *
+@@ -3916,11 +3916,14 @@ static PyObject *
  os_ttyname_impl(PyObject *module, int fd)
  /*[clinic end generated code: output=c424d2e9d1cd636a input=9ff5a58b08115c55]*/
  {
@@ -390,10 +390,10 @@ index 67461fd..ef2a46a 100644
      if (buffer == NULL) {
          return PyErr_NoMemory();
 -- 
-2.56.0
+2.56.1
 
 
-From 431926e0c26c729be6f3c3e2bf4b3734ce399e35 Mon Sep 17 00:00:00 2001
+From d76a6802955903a0fe653ff7b9194dc253699a6e Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Mon, 24 Oct 2022 20:04:10 -0300
 Subject: Lib/test: require the "largefile" usage flag for I/O heavy tests.
@@ -404,10 +404,10 @@ This avoids needing several GBs of storage to run the tests
 (unless the "largefile" resource usage flag is enabled).
 
 diff --git a/Lib/test/test_io/test_general.py b/Lib/test/test_io/test_general.py
-index c4d5a80..e502c31 100644
+index 3c63476..1a0883e 100644
 --- a/Lib/test/test_io/test_general.py
 +++ b/Lib/test/test_io/test_general.py
-@@ -363,7 +363,7 @@ class IOTest:
+@@ -362,7 +362,7 @@ class IOTest:
          # On Windows and Apple platforms this test consumes large resources; It
          # takes a long time to build the >2 GiB file and takes >2 GiB of disk
          # space therefore the resource must be enabled to run this test.
@@ -417,10 +417,10 @@ index c4d5a80..e502c31 100644
                  'largefile',
                  'test requires %s bytes and a long time to run' % self.LARGE)
 diff --git a/Lib/test/test_io/test_largefile.py b/Lib/test/test_io/test_largefile.py
-index 438a90a..9090cf3 100644
+index c50face..4393d22 100644
 --- a/Lib/test/test_io/test_largefile.py
 +++ b/Lib/test/test_io/test_largefile.py
-@@ -271,7 +271,7 @@ def setUpModule():
+@@ -270,7 +270,7 @@ def setUpModule():
      # takes a long time to build the >2 GiB file and takes >2 GiB of disk
      # space therefore the resource must be enabled to run this test.
      # If not, nothing after this line stanza will be executed.
@@ -443,10 +443,10 @@ index 59be174..ce380e4 100644
                  'test requires %s bytes and a long time to run' % str(0x180000000))
          f = open(TESTFN, 'w+b')
 -- 
-2.56.0
+2.56.1
 
 
-From 69202ed74dedb986ab02f90280461716e89c33b5 Mon Sep 17 00:00:00 2001
+From 9ac071b6311a92559e5eb7e62bc9b5f81aa2fbda Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sat, 27 Jul 2024 04:51:52 -0300
 Subject: _getuserbase(), getsitepackages(), and INSTALL_SCHEMES for Haiku.
@@ -532,7 +532,7 @@ index d763168..2b40a94 100644
              if sys.platlibdir != "lib":
                  libdirs.append("lib")
 diff --git a/Lib/sysconfig/__init__.py b/Lib/sysconfig/__init__.py
-index aeb0a90..9eb5d8a 100644
+index a18e8ef..d39eae5 100644
 --- a/Lib/sysconfig/__init__.py
 +++ b/Lib/sysconfig/__init__.py
 @@ -51,6 +51,36 @@ _INSTALL_SCHEMES = {
@@ -649,7 +649,7 @@ index aeb0a90..9eb5d8a 100644
          return {
              'prefix': 'nt',
 diff --git a/Lib/test/test_sysconfig.py b/Lib/test/test_sysconfig.py
-index af642e2..186c63c 100644
+index 143551e..4a8b3e5 100644
 --- a/Lib/test/test_sysconfig.py
 +++ b/Lib/test/test_sysconfig.py
 @@ -402,9 +402,10 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
@@ -666,10 +666,10 @@ index af642e2..186c63c 100644
  
      @skip_unless_symlink
 -- 
-2.56.0
+2.56.1
 
 
-From 47525206ee18c730bc1449298a4c46fcf40647a7 Mon Sep 17 00:00:00 2001
+From c7db36bcd8b33a77ca35203b2300dc4415ea668b Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Mon, 12 Feb 2024 08:39:38 -0300
 Subject: Fix location of REPL's history file.
@@ -705,10 +705,10 @@ index 2b40a94..f7766d9 100644
  
  def enablerlcompleter():
 -- 
-2.56.0
+2.56.1
 
 
-From c2b72c7acd2b5710667eb03a65814b1a67510800 Mon Sep 17 00:00:00 2001
+From 507f45c4eebac18e7774cc3ec4936db8625c4813 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sun, 10 Dec 2023 19:50:22 -0300
 Subject: Miscellaneous "Lib/test/" fixes for Haiku.
@@ -719,10 +719,10 @@ Content-Transfer-Encoding: 8bit
 test_fileio.py fix from "initial Haiku patch" by Jérôme Duval.
 
 diff --git a/Lib/test/datetimetester.py b/Lib/test/datetimetester.py
-index 00a9d2b..cd1c5e2 100644
+index 7f75384..9a62d27 100644
 --- a/Lib/test/datetimetester.py
 +++ b/Lib/test/datetimetester.py
-@@ -6951,6 +6951,9 @@ def pairs(iterable):
+@@ -7061,6 +7061,9 @@ def pairs(iterable):
  
  class ZoneInfo(tzinfo):
      zoneroot = '/usr/share/zoneinfo'
@@ -733,10 +733,10 @@ index 00a9d2b..cd1c5e2 100644
          """
  
 diff --git a/Lib/test/test_io/test_fileio.py b/Lib/test/test_io/test_fileio.py
-index b89a381..dac1144 100644
+index 3a93912..6da35ec 100644
 --- a/Lib/test/test_io/test_fileio.py
 +++ b/Lib/test/test_io/test_fileio.py
-@@ -565,6 +565,7 @@ class OtherFileTests:
+@@ -559,6 +559,7 @@ class OtherFileTests:
                      self.assertEqual(f.writable(), True)
                      if sys.platform != "darwin" and \
                         'bsd' not in sys.platform and \
@@ -745,10 +745,10 @@ index b89a381..dac1144 100644
                         not is_wasi:
                          # Somehow /dev/tty appears seekable on some BSDs and
 -- 
-2.56.0
+2.56.1
 
 
-From 8ab258c4e39685b2e7d49bc908c607886b5e860a Mon Sep 17 00:00:00 2001
+From 044996e92da9788fa4640630efc8d4cb43c77bc8 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Mon, 12 Feb 2024 10:50:34 -0300
 Subject: Fix build on nightlies, following the addition of kqueue.
@@ -811,20 +811,20 @@ index 63ccd1d..5c245f5 100644
  
      /* NETDEV filter flags */
 -- 
-2.56.0
+2.56.1
 
 
-From 247fb04f55504a0ab888f9396d8f7f27a0620179 Mon Sep 17 00:00:00 2001
+From 828fa32c1bf9c2b5f6840929347ac6d9eb8dd9fc Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Fri, 9 Aug 2024 13:38:28 -0300
 Subject: fix test_utf8_mode.
 
 
 diff --git a/Lib/test/test_utf8_mode.py b/Lib/test/test_utf8_mode.py
-index 6cd156b..25119c8 100644
+index 18ce684..cd61751 100644
 --- a/Lib/test/test_utf8_mode.py
 +++ b/Lib/test/test_utf8_mode.py
-@@ -226,7 +226,7 @@ class UTF8ModeTests(unittest.TestCase):
+@@ -223,7 +223,7 @@ class UTF8ModeTests(unittest.TestCase):
              with self.subTest(LC_ALL=loc):
                  check('utf8', [arg_utf8], LC_ALL=loc)
  
@@ -834,10 +834,10 @@ index 6cd156b..25119c8 100644
          elif sys.platform.startswith("aix"):
              c_arg = arg.decode('iso-8859-1')
 -- 
-2.56.0
+2.56.1
 
 
-From b9b8b962b881a4e3b2fe75e240c5738cd37fb2bd Mon Sep 17 00:00:00 2001
+From 7e54ce6b640873cfe8b3be463672fec6cab865b2 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Fri, 9 Aug 2024 14:35:04 -0300
 Subject: Fix test_site.
@@ -924,17 +924,17 @@ index 9bc7bc8..4bd34c9 100644
              if sys.platlibdir != "lib":
                  self.assertEqual(len(dirs), 2)
 -- 
-2.56.0
+2.56.1
 
 
-From d9ac6ae8e6d6273edf147723f0250c99ffdff956 Mon Sep 17 00:00:00 2001
+From b99d7d5ee3f6b74cce13503e85489ed46fd79958 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Fri, 9 Aug 2024 15:37:13 -0300
 Subject: Fix test_sysconfig.
 
 
 diff --git a/Lib/test/test_sysconfig.py b/Lib/test/test_sysconfig.py
-index 186c63c..f52ad67 100644
+index 4a8b3e5..1194945 100644
 --- a/Lib/test/test_sysconfig.py
 +++ b/Lib/test/test_sysconfig.py
 @@ -232,6 +232,19 @@ class TestSysConfig(unittest.TestCase, VirtualEnvironmentMixin):
@@ -967,10 +967,10 @@ index 186c63c..f52ad67 100644
              wanted.extend(['nt_user', 'osx_framework_user', 'posix_user', 'haiku_user'])
          self.assertEqual(get_scheme_names(), tuple(sorted(wanted)))
 -- 
-2.56.0
+2.56.1
 
 
-From f84b872b21e46ff78f7313999c9a27a802525af1 Mon Sep 17 00:00:00 2001
+From 88ea8c2c92d5852cae3911a514b0400bbb3cc527 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sun, 29 Sep 2024 03:01:27 -0300
 Subject: Partially fix test_compileall by skipping tests that need hardlink
@@ -978,7 +978,7 @@ Subject: Partially fix test_compileall by skipping tests that need hardlink
 
 
 diff --git a/Lib/test/support/os_helper.py b/Lib/test/support/os_helper.py
-index c46c01f..1c71497 100644
+index 40c4496..56eb1ff 100644
 --- a/Lib/test/support/os_helper.py
 +++ b/Lib/test/support/os_helper.py
 @@ -210,6 +210,8 @@ def can_hardlink():
@@ -991,7 +991,7 @@ index c46c01f..1c71497 100644
  
  
 diff --git a/Lib/test/test_compileall.py b/Lib/test/test_compileall.py
-index 9a6ca2b..b62597a 100644
+index cfc3894..e06fafc 100644
 --- a/Lib/test/test_compileall.py
 +++ b/Lib/test/test_compileall.py
 @@ -976,6 +976,7 @@ class CommandLineTestsBase:
@@ -1003,10 +1003,10 @@ index 9a6ca2b..b62597a 100644
          # 'a = 0' code produces the same bytecode for the 3 optimization
          # levels. All three .pyc files must have the same inode (hardlinks).
 -- 
-2.56.0
+2.56.1
 
 
-From a0276776e320bfcc9f4b8086c0ff66807aca8116 Mon Sep 17 00:00:00 2001
+From 63afad50eef8e3ff06272210ba21d1f3bf847509 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Thu, 9 May 2024 15:16:26 -0300
 Subject: Fix 3.13.0 build.
@@ -1019,10 +1019,10 @@ Previous Python versions had both the time out and the "|| true".
 Some of the test run in that PGO stage sadly still fail on Haiku.
 
 diff --git a/Makefile.pre.in b/Makefile.pre.in
-index a4ed291..bbde9dd 100644
+index ef54bf8..deeb92b 100644
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -882,7 +882,7 @@ profile-run-stamp:
+@@ -884,7 +884,7 @@ profile-run-stamp:
  	$(MAKE) profile-gen-stamp
  	# Next, run the profile task to generate the profile information.
  	@ # FIXME: can't run for a cross build
@@ -1031,7 +1031,7 @@ index a4ed291..bbde9dd 100644
  	$(LLVM_PROF_MERGER)
  	$(LLVM_PROF_SHOW)
  	# Remove profile generation binary since we are done with it.
-@@ -2329,7 +2329,7 @@ $(LIBRARY_OBJS) $(MODOBJS) Modules/config_bootstrap.o Programs/python.o $(PLATFO
+@@ -2336,7 +2336,7 @@ $(LIBRARY_OBJS) $(MODOBJS) Modules/config_bootstrap.o Programs/python.o $(PLATFO
  TESTOPTS=	$(EXTRATESTOPTS)
  TESTPYTHON=	$(RUNSHARED) $(PYTHON_FOR_BUILD) $(TESTPYTHONOPTS)
  TESTRUNNER=	$(TESTPYTHON) -m test
@@ -1041,20 +1041,20 @@ index a4ed291..bbde9dd 100644
  # Remove "test_python_*" directories of previous failed test jobs.
  # Pass TESTOPTS options because it can contain --tempdir option.
 -- 
-2.56.0
+2.56.1
 
 
-From 5e3629c2e258cb8fdda32c9f25244dca5adfb85c Mon Sep 17 00:00:00 2001
+From b5844d84624b825d94aa85967dab49636a6b8f82 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sat, 5 Oct 2024 07:32:17 -0300
 Subject: Avoid forcing "-g" on LTO builds, unless Py_DEBUG is defined.
 
 
 diff --git a/configure.ac b/configure.ac
-index 772611a..716fcaa 100644
+index d9bd2d7..37da509 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -2264,7 +2264,9 @@ if test "$Py_LTO" = 'true' ; then
+@@ -2313,7 +2313,9 @@ if test "$Py_LTO" = 'true' ; then
    then
        # bpo-30345: Add -g to LDFLAGS when compiling with LTO
        # to get debug symbols.
@@ -1066,10 +1066,10 @@ index 772611a..716fcaa 100644
  
    CFLAGS_NODIST="$CFLAGS_NODIST ${LTOCFLAGS-$LTOFLAGS}"
 -- 
-2.56.0
+2.56.1
 
 
-From 4c6b3b97023883563616e14aa7a5456e8a93a93a Mon Sep 17 00:00:00 2001
+From 0217a51af77fe3bbaf3c76e58ac238490eed5296 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Thu, 13 Feb 2025 13:30:03 -0300
 Subject: Make sure we use 'spawn' on Haiku and not 'forkserver'.
@@ -1089,20 +1089,20 @@ index e9f8aad..bbea33e 100644
              #
              # Imported here rather than at the top level as util is costly
 -- 
-2.56.0
+2.56.1
 
 
-From 3886f5bf57b03d6b08fa912de36ca77cc62159e6 Mon Sep 17 00:00:00 2001
+From a3fefb9ba952547e40d1f73f5bfd2dacf4c177d3 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sat, 11 Apr 2026 03:19:17 -0300
 Subject: configure.ac: add Haiku to the MACHDEP cases.
 
 
 diff --git a/configure.ac b/configure.ac
-index 716fcaa..9b890d0 100644
+index 37da509..a7c111c 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -357,6 +357,9 @@ then
+@@ -368,6 +368,9 @@ then
  	*-*-darwin*)
  		ac_sys_system=Darwin
  		;;
@@ -1112,7 +1112,7 @@ index 716fcaa..9b890d0 100644
  	*-gnu)
  		ac_sys_system=GNU
  		;;
-@@ -396,6 +399,7 @@ then
+@@ -407,6 +410,7 @@ then
  	linux*) MACHDEP="linux";;
  	cygwin*) MACHDEP="cygwin";;
  	darwin*) MACHDEP="darwin";;
@@ -1121,10 +1121,10 @@ index 716fcaa..9b890d0 100644
      esac
  
 -- 
-2.56.0
+2.56.1
 
 
-From 77efc5676370bec25c32913bee3b6bc1fe2a4bd8 Mon Sep 17 00:00:00 2001
+From 00e10c8494e30d7e4154a1bd90ac3b24c4050266 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Sat, 11 Apr 2026 04:31:16 -0300
 Subject: test/support: add is_haiku boolean...
@@ -1138,7 +1138,7 @@ ToDo(?): use that new "is_haiku" in other test code that currently check:
 `sys.platform == "haiku"` or similar.
 
 diff --git a/Lib/test/support/__init__.py b/Lib/test/support/__init__.py
-index f697340..cc4a43f 100644
+index a3e4c39..a56427a 100644
 --- a/Lib/test/support/__init__.py
 +++ b/Lib/test/support/__init__.py
 @@ -51,7 +51,7 @@ __all__ = [
@@ -1150,7 +1150,7 @@ index f697340..cc4a43f 100644
      "is_apple_mobile", "check_impl_detail", "unix_shell", "setswitchinterval",
      "support_remote_exec_only",
      # os
-@@ -665,6 +665,8 @@ def skip_wasi_stack_overflow():
+@@ -668,6 +668,8 @@ def skip_wasi_stack_overflow():
  is_apple_mobile = sys.platform in {"ios", "tvos", "visionos", "watchos"}
  is_apple = is_apple_mobile or sys.platform == "darwin"
  
@@ -1159,7 +1159,7 @@ index f697340..cc4a43f 100644
  has_fork_support = hasattr(os, "fork") and not (
      # WASM and Apple mobile platforms do not support subprocesses.
      is_emscripten
-@@ -1886,7 +1888,7 @@ def skip_if_unlimited_stack_size(test):
+@@ -1945,7 +1947,7 @@ def skip_if_unlimited_stack_size(test):
  
      See https://github.com/python/cpython/issues/143460.
      """
@@ -1169,17 +1169,17 @@ index f697340..cc4a43f 100644
  
      import resource
 -- 
-2.56.0
+2.56.1
 
 
-From c8640a78cf6338854e11a2379a21f80f757a4512 Mon Sep 17 00:00:00 2001
+From 213999e7ef0245cb43457167928c5520bbd5a031 Mon Sep 17 00:00:00 2001
 From: Oscar Lesta <oscar.lesta@gmail.com>
 Date: Wed, 22 Apr 2026 05:00:21 -0300
 Subject: Increase thread stack size (see #14016).
 
 
 diff --git a/Python/thread_pthread.h b/Python/thread_pthread.h
-index e660bca..9a9ec87 100644
+index c7f245a..5ff084d 100644
 --- a/Python/thread_pthread.h
 +++ b/Python/thread_pthread.h
 @@ -54,7 +54,7 @@
@@ -1192,5 +1192,5 @@ index e660bca..9a9ec87 100644
  #define THREAD_STACK_SIZE       0x400000
  #endif
 -- 
-2.56.0
+2.56.1
 
